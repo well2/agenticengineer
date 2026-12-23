@@ -25,6 +25,18 @@
   background: var(--stage-mark) center 30% / 128px no-repeat;
 }
 
+/* Exact first frame of the local scene, with room above the roof for status text. */
+.well-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("../assets/well.webp") center / auto 100% no-repeat;
+  transition: opacity 400ms ease;
+}
+.hero-well.is-3d-ready .well-stage::before { opacity: 0; }
+.hero-well.is-static .well-stage::before { display: none; }
+
 #wellModel {
   position: absolute;
   inset: 0;
@@ -80,7 +92,7 @@
 
 .well-load-status {
   position: absolute;
-  inset: 50% 0 auto;
+  inset: 12% 0 auto;
   transform: translateY(-50%);
   padding-inline: 1rem;
   color: var(--bone-dim);
@@ -97,6 +109,7 @@
 }
 
 .hero-caption { order: 4; flex: 1 1 0; min-width: 0; margin: 0; color: var(--bone-dim); font: 400 0.7rem/1.4 var(--font-mono); }
+.hero-well:not(.is-static) .hero-caption { display: flex; align-items: center; min-height: 44px; }
 
 #wellToggle {
   order: 5;
@@ -122,8 +135,8 @@
 #wellToggle:focus-visible { outline: 2px solid var(--ember); outline-offset: 4px; }
 #wellToggle[hidden], #wellLayers[hidden] { display: none; }
 
-/* Callouts follow the opening courses: one solid core, four modules that dock onto it. */
-.well-layers { position: absolute; inset: 0; z-index: 4; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+/* Five delivery steps open with the stone courses. Intake and Marketing sit above them. */
+.well-layers { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .well-layers li {
   --stage-reveal: 0;
   --dock: 0px;
@@ -162,16 +175,33 @@
 .well-layers a:hover, .well-layers a:focus-visible { background-color: var(--ink-3); outline: 2px solid var(--ember); outline-offset: 3px; }
 .well-layers a:hover strong { color: var(--ember); }
 
-.well-conductor {
+.well-overview {
   order: 1;
-  margin-right: auto;
+  flex: 0 0 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.1rem 0.6rem;
+  margin-bottom: 8px;
+  font-size: 0.72rem;
+}
+.well-branches { display: flex; gap: clamp(0.65rem, 1.5vw, 1.35rem); }
+.well-branches a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ember-soft);
+  text-underline-offset: 0.3em;
+  text-decoration: underline;
+}
+.well-branches a:hover { color: var(--ember); }
+.well-conductor {
   display: inline-flex;
   align-items: center;
   gap: 0.45em;
   min-height: 44px;
-  margin-bottom: 8px;
-  padding: 0.4rem 0.75rem;
-  font-size: 0.72rem;
+  padding: 0.4rem 0.55rem;
   color: var(--ember-soft);
   background: #1b1710ed;
   border-left: 3px solid var(--ember);
@@ -233,8 +263,8 @@
 .creation-window .creation-core { fill: var(--ember-soft); }
 .creation-window .creation-group { font-size: 5.4px; letter-spacing: 0.1em; text-transform: uppercase; }
 /* Each module switches on in turn while the result is being verified. */
-.creation-module { --on: clamp(0, calc((var(--creation-verify) - var(--module) * 0.14) / 0.42), 1); }
-.creation-window .creation-module text { font-size: 6.5px; opacity: calc(0.55 + var(--on) * 0.45); }
+.creation-module { --on: clamp(0, calc((var(--creation-verify) - var(--module) * 0.11) / 0.42), 1); }
+.creation-window .creation-module text { font-size: 6.2px; opacity: calc(0.55 + var(--on) * 0.45); }
 .creation-module rect { fill: var(--water); fill-opacity: calc(0.12 + var(--on) * 0.5); stroke: var(--water); stroke-opacity: 0.6; stroke-width: 0.5; }
 .creation-module circle { fill: var(--bone); transform: translateX(calc(var(--on) * 3.4px)); }
 .creation-muted-line { fill: none; stroke: #8fd8d042; stroke-width: 1.5; stroke-linecap: round; }
@@ -253,6 +283,7 @@
 .hero-well.is-static .well-hint { display: none; }
 @media (scripting: none) {
   .hero-well { --stage-ratio: auto; --stage-min: 13rem; --stage-mark: var(--well-mark); }
+  .well-stage::before { display: none; }
   .well-load-status { inset: auto 0 0.4rem; transform: none; }
   .well-hint { display: none; }
 }
@@ -272,7 +303,7 @@
   .well-hint > span:not(.sr-only) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #wellModel canvas, #wellToggle { transition: none; }
+  .well-stage::before, #wellModel canvas, #wellToggle { transition: none; }
   .well-layers li { transform: translateY(-50%); }
   .well-delivery { transform: translate(-50%, -50%); filter: none; }
   .creation-piece { transform: none; }

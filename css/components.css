@@ -35,6 +35,12 @@
   margin-top: -0.08em;
 }
 
+/* Leave room for increased letter spacing alongside the interactive model. */
+@media (min-width: 901px) {
+  .hero-copy { container-type: inline-size; }
+  .hero-title { font-size: min(10.5vw, 16.4cqi, 8.6rem); }
+}
+
 .hero-lede {
   max-width: 36rem;
   margin-top: 1.8rem;

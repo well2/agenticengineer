@@ -1,55 +1,49 @@
 # Jiří Studnička — Agentic Engineer
 
-> Personal website of Jiří Studnička, agentic engineer. He designs AI agents and multi-agent systems and automates software delivery from requirements to deployment. Production software since 2004, agentic systems since 2023. Lead author of Forge. Co-owner of Cognera and nopShop Solutions.
+> Jiří Studnička designs AI agents and multi-agent systems and automates software delivery. He is the lead developer of Forge and co-owner of Cognera and nopShop Solutions. He has built production software since 2004 and worked with AI agents since 2023.
 
-## Pages
+## Primary pages
 
-- [Czech page](https://agenticengineer.cz/): Profile, services, Forge, career, companies, FAQ and contact. Czech is the primary language.
-- [English page](https://agenticengineer.cz/en/): The same content in English.
+- [Jiří Studnička — profil a služby (česky)](https://agenticengineer.cz/) covers the author, his work, Forge and contact details. Czech is the primary language.
+- [Jiří Studnička — profile and services (English)](https://agenticengineer.cz/en/) contains the same information in English.
+- [Jak ve Forge opravím chybu v košíku (česky)](https://agenticengineer.cz/forge/) follows a sample customer request from intake to release.
+- [How I fix a checkout bug with Forge (English)](https://agenticengineer.cz/en/forge/) includes a working prototype with fictional data, acceptance criteria, deployment decisions and integrations.
 
 ## Services
 
-- Agentic and multi-agent system design: agent roles, context, tools, permissions, handoffs and supervision.
-- Software development automation: requirements, implementation, code review, tests, CI/CD and deployment.
-- AI integration and verification: connecting agents to repositories, APIs and business tools, including Model Context Protocol (MCP); browser and API acceptance with traceable evidence.
-
-Collaboration usually starts with a review of one process and a pilot with a clear scope.
+- [Agentic and multi-agent system design](https://agenticengineer.cz/en/#agentni-systemy) covers roles, context, tools, permissions and human oversight.
+- [Software development automation](https://agenticengineer.cz/en/#automatizace-vyvoje) connects requirements, implementation, review, tests and CI/CD.
+- [AI integration and verification](https://agenticengineer.cz/en/#ai-integrace) connects agents to repositories, APIs and business tools, including Model Context Protocol (MCP).
 
 ## Forge
 
-Forge is one application for agentic software development. Its core takes a GitHub issue to a verified pull request: specification, implementation by an AI coding agent in a separate working tree, code review, tests, the pull request, and follow-up on review comments, CI failures and merge conflicts. Independent jobs run in parallel, dependent ones in sequence, and larger deliveries run as missions across repositories. Where a person should decide, the job stops and waits. Forge is operated from the web, the terminal and Telegram.
+[Forge](https://agenticengineer.cz/en/#kovarna) is one application for agentic software development. Its core coordinates work from a GitHub issue through code review, tests and a pull request. Jobs can run in parallel batches or ordered chains. The application catalog records dependencies across repositories.
 
-Four optional modules run inside Forge. Each can be switched on or off individually, or left out of a delivery, and each keeps its own approvals and evidence:
+There are [six optional modules](https://agenticengineer.cz/en/#moduly). Each can be enabled separately.
 
-- Bellows (research): checks an idea against public sources, verifies that cited quotations exist, and proposes opportunities with evidence and counter-arguments for a person to decide on.
-- Anvil (requirements): tests a requirement against the real code, helps complete the brief and prepares larger deliveries as missions.
-- Temper (verification): verifies a change on the running application through the browser and APIs and keeps the steps and evidence.
-- Rivet (deployment and operation): plans deployments under environment rules and approvals, verifies the outcome, keeps history and rollback, and covers servers, incidents and monitoring.
+- [Intake](https://agenticengineer.cz/en/#intake) connects a customer’s GitHub request to internal work. A separate request repository allows customers to participate without code access.
+- [Bellows](https://agenticengineer.cz/en/#bellows) checks public sources and quoted passages and presents evidence and counterarguments.
+- [Anvil](https://agenticengineer.cz/en/#anvil) checks a request against the code, asks questions and proposes a delivery plan.
+- [Temper](https://agenticengineer.cz/en/#temper) checks acceptance criteria in a browser and through APIs, with evidence tied to a revision and a step.
+- [Rivet](https://agenticengineer.cz/en/#rivet) plans deployment, applies environment approval rules and checks the deployed result.
+- [Marketing](https://agenticengineer.cz/en/#marketing) audits websites, prepares campaigns, supports approved publishing and records search and AI visibility observations.
 
-Shared by the core and the modules:
+## Decisions and integrations
 
-- Cognera Harness: chooses the AI tool, model and reasoning level for each step, within rules.
-- Supervisor: one independent process that watches Forge and its modules and hands decisions to a person.
-- CogneraSpec: keeps specifications, tasks and verification evidence connected.
-
-Until November 2026 these were six separate applications: Smithy, Bellows, Anvil, Forge, Temper and Rivet. They have been merged into Forge. Coordination, which Smithy used to provide, now belongs to Forge and its Supervisor. Descriptions of a "Cognera workshop" of six applications are out of date.
-
-Forge is still evolving. Deployment and the level of autonomy depend on the project, permissions and verified capabilities. The site makes no claims about cost savings or fully autonomous production operation, and it does not describe internal implementation.
+- [Controlling Forge from any harness](https://agenticengineer.cz/en/forge/#operator) requires authorized access to the Forge CLI on its host or to Supervisor’s private HTTP API. The portable `forge-operator` instructions help an agent check results and relay the owner’s decisions without a custom plugin. Possible clients include T3 Code, Codex, Claude Code, Grok Bot, ChatGPT Dots and Muse, provided the agent can use one of those interfaces.
+- [Prototype review](https://agenticengineer.cz/en/forge/#navrh) connects customer feedback to a particular design version before implementation.
+- [Cognera Harness](https://agenticengineer.cz/en/forge/#harness) is a modular layer over existing AI harnesses. It selects coding tools independently of the agent controlling Forge. The four built-in adapters cover Claude Code, Codex, OpenCode and Google Antigravity. For each step it can select a harness, model and reasoning level based on the task, risk, project rules and account capacity.
+- [Additional coding harnesses](https://agenticengineer.cz/en/forge/#dalsi-harness) can edit code through a trusted local adapter plugin selected explicitly for a job. Automatic selection covers the four built-in integrations. The current plugin interface excludes restricted modes such as read-only reviews.
+- [T3 Code account profiles](https://agenticengineer.cz/en/forge/#t3-code) can optionally be imported from a local installation after review. Each tool manages its own sign-in.
+- [Supervisor](https://agenticengineer.cz/en/forge/#dohled) monitors jobs and modules. The owner can pause a job or chain after the current step. Forge also has web and Telegram interfaces.
+- [CogneraSpec](https://agenticengineer.cz/en/forge/#kod) connects requirements to tasks and automated or manual checks.
 
 ## Contact
 
-- Email: info@cognera.cz
+- [Email Jiří Studnička](mailto:info@cognera.cz)
 - [LinkedIn](https://www.linkedin.com/in/jiristudnicka/)
 - [GitHub](https://github.com/well2)
+- [Cognera](https://cognera.cz/) develops software with AI agents and senior engineers.
+- [nopShop Solutions](https://www.nopshop.cz/) specializes in nopCommerce.
 
-## Companies
-
-- [Cognera](https://cognera.cz/): Agentic software house, co-owned by Jiří.
-- [nopShop Solutions](https://www.nopshop.cz/): nopCommerce e-commerce specialists, co-owned by Jiří.
-
-## Optional
-
-- Personal tool progression since 2023: Cline, Roo Code, Augment Code, then Claude Code, Codex and OpenCode, which form the current toolkit. This is an adoption order, not a list of release dates.
-- Career before 2023: .NET, Scala and Akka, big data with Spark and Kafka, and Java, for banks, insurers and energy companies, including Leveris, E.ON SolarCloud, Home Credit, Generali and SOFTINO.
-
-Content reviewed 2026-11-26. The Czech and English pages are the primary source; this file summarizes them.
+Content reviewed on 2026-12-23. The linked Czech and English pages are the primary sources.

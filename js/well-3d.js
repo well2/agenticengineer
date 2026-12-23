@@ -87,11 +87,13 @@ export async function initialize({ onReady = () => {}, onError = () => {} } = {}
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
         renderer.setClearColor(0x000000, 0);
         renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFShadowMap;
+        // Avoid filtered depth comparisons on drivers that only support nearest sampling.
+        const softShadows = Boolean(context.getExtension('EXT_color_buffer_float'));
+        renderer.shadowMap.type = softShadows ? THREE.VSMShadowMap : THREE.BasicShadowMap;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 0.95;
 
-        model = createWellScene(THREE);
+        model = createWellScene(THREE, { softShadows });
         const camera = new THREE.OrthographicCamera();
         camera.position.set(6.7, 5.2, 8.5);
         camera.near = 0.1;
@@ -191,9 +193,12 @@ export async function initialize({ onReady = () => {}, onError = () => {} } = {}
             if (!frame && active && hasSize && !document.hidden) frame = requestAnimationFrame(render);
         }
 
+        let lastWidth, lastHeight;
         function resize() {
             if (!active) return;
             const { width, height } = mount.getBoundingClientRect();
+            // ResizeObserver also delivers the initial size after the first paint.
+            if (hasSize && width === lastWidth && height === lastHeight) return;
             hasSize = width > 0 && height > 0;
             if (!hasSize) return;
             try {
@@ -202,6 +207,8 @@ export async function initialize({ onReady = () => {}, onError = () => {} } = {}
                 fail();
                 return;
             }
+            lastWidth = width;
+            lastHeight = height;
             aspect = width / height;
             requestRender();
         }
@@ -223,8 +230,8 @@ export async function initialize({ onReady = () => {}, onError = () => {} } = {}
             if (!status) return;
             const english = document.documentElement.lang === 'en';
             const messages = english
-                ? ['Empty bucket. Lower it to the water.', 'Filling the bucket…', 'Water collected. Raise the bucket.', 'Water is up. Click the bucket to create.', 'From experience to maintainable software…', 'From research to deployment: Forge and its four modules.']
-                : ['Prázdný kýbl. Spusť ho k vodě.', 'Kýbl nabírá vodu…', 'Voda je v kýblu. Vytáhni ho nahoru.', 'Voda je nahoře. Klikni na kýbl a tvoř.', 'Ze zkušeností vzniká udržovatelný software…', 'Od výzkumu po nasazení: Forge a jeho čtyři moduly.'];
+                ? ['Empty bucket. Lower it to the water.', 'Filling the bucket…', 'Water collected. Raise the bucket.', 'Water is up. Click the bucket to create.', 'Assembling Forge…', 'Forge and its six optional modules.']
+                : ['Prázdný kýbl. Spusť ho k vodě.', 'Kýbl nabírá vodu…', 'Voda je v kýblu. Vytáhni ho nahoru.', 'Voda je nahoře. Klikni na kýbl a tvoř.', 'Skládám Forge…', 'Forge a jeho šest volitelných modulů.'];
             const index = water.pourProgress !== null ? 4
                 : hasDelivery ? 5 : bucketLift <= 0.015 && water.fill < 1 ? 1
                     : water.fill > 0 ? (bucketLift >= 0.97 ? 3 : 2) : 0;
@@ -247,6 +254,7 @@ export async function initialize({ onReady = () => {}, onError = () => {} } = {}
         function onContextLost(event) {
             event.preventDefault();
             active = false;
+            hasSize = false;
             hoist.setEnabled(false);
             pourControl.setEnabled(false);
             stages.hide();

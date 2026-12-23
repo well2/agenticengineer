@@ -3,7 +3,7 @@ import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const HTML_PAGES = ['index.html', 'en/index.html', 'tools/social-preview.html', '404.html'];
+export const HTML_PAGES = ['index.html', 'en/index.html', 'forge/index.html', 'en/forge/index.html', 'tools/social-preview.html', '404.html'];
 const ASSET_DIRECTORIES = [['js', /\.(?:js|mjs)$/], ['css', /\.css$/], ['vendor/three', /\.js$/]];
 const ASSET_PATH = /^\/(?:js\/[^/]+\.(?:js|mjs)|css\/[^/]+\.css|vendor\/three\/[^/]+\.js)$/;
 const SCRIPT_OPEN = /<script\b[^>]*>/gi;
@@ -85,7 +85,7 @@ export function transformHtml(html, versions, pagePath = 'index.html') {
     if (typeof html !== 'string') throw new TypeError('HTML must be a string.');
     validateVersions(versions);
     let result = removeImportMap(html);
-    // These four controlled pages use quoted attributes; this is deliberately not a general HTML parser.
+    // These controlled pages use quoted attributes; this is deliberately not a general HTML parser.
     result = result.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>|<link\b[^>]*>/gi, (block) => {
         const opening = block.match(/^<[^>]*>/)[0];
         const script = /^<script\b/i.test(opening);
@@ -97,7 +97,12 @@ export function transformHtml(html, versions, pagePath = 'index.html') {
             (_, prefix, quote) => `${prefix}${quote}${versionReference(value, versions, pagePath)}${quote}`);
         return updated + block.slice(opening.length);
     });
-    const modules = [...result.matchAll(SCRIPT_OPEN)].filter(([tag]) => attribute(tag, 'type') === 'module');
+    // An external analytics module alone does not need the well's import map.
+    const modules = [...result.matchAll(SCRIPT_OPEN)].filter(([tag]) => {
+        if (attribute(tag, 'type') !== 'module') return false;
+        const src = attribute(tag, 'src');
+        return !src || new URL(src, `${ORIGIN}/${pagePath}`).origin === ORIGIN;
+    });
     if (!modules.length) return result;
     const head = result.match(/<head\b[^>]*>/i);
     const close = result.match(/<\/head\s*>/i);

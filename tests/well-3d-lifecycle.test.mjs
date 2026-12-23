@@ -2,6 +2,23 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createPage, assertCleanedUp } from './helpers/well-lifecycle.mjs';
 
+test('floating-point render targets enable soft variance shadows', async () => {
+    const page = await createPage();
+    page.flush();
+    assert.equal(page.stats.shadowType, 'variance');
+    assert.equal(page.stats.softShadows, true);
+    assert.equal(page.stats.errors, 0);
+});
+
+test('a missing float extension keeps the well interactive with basic shadows', async () => {
+    const page = await createPage({ noFloatTargets: true });
+    page.flush();
+    assert.equal(page.stats.shadowType, 'basic');
+    assert.equal(page.stats.softShadows, false);
+    assert.equal(page.stats.readyCalls, 1);
+    assert.equal(page.stats.errors, 0);
+});
+
 test('importing the model stays dormant until explicit initialization and readiness follows a draw', async () => {
     const page = await createPage({ autoInitialize: false });
     assert.equal(page.frames.size, 0);
@@ -15,8 +32,36 @@ test('importing the model stays dormant until explicit initialization and readin
     assert.equal(page.stats.readyCalls, 1);
     page.observers[0].callback();
     page.flush();
+    assert.equal(page.stats.renderCalls, 1);
     assert.equal(page.stats.readyCalls, 1);
     assert.equal(page.stats.errors, 0);
+});
+
+test('only changed dimensions redraw a resting model even when the aspect ratio stays the same', async () => {
+    const page = await createPage();
+    page.flush();
+    page.bounds.width /= 2;
+    page.bounds.height /= 2;
+    page.observers[0].callback();
+    page.flush();
+    page.observers[0].callback();
+    assert.equal(page.frames.size, 0);
+    assert.equal(page.stats.renderCalls, 2);
+    assert.equal(page.projection().width, page.bounds.width);
+    assert.equal(page.projection().height, page.bounds.height);
+});
+
+test('a hidden model redraws when it returns to its former dimensions', async () => {
+    const page = await createPage();
+    page.flush();
+    const { width } = page.bounds;
+    page.bounds.width = 0;
+    page.observers[0].callback();
+    assert.equal(page.frames.size, 0);
+    page.bounds.width = width;
+    page.observers[0].callback();
+    page.flush();
+    assert.equal(page.stats.renderCalls, 2);
 });
 
 test('successful initialization draws once and unload cancels a pending interaction frame', async () => {
@@ -174,6 +219,7 @@ test('render failure hides links that were already visible on an expanded model'
     page.flush();
     assert.equal(page.layers.hidden, false);
     options.renderThrows = true;
+    page.bounds.width += 10;
     page.observers[0].callback();
     assert.doesNotThrow(() => page.flush());
     assertCleanedUp(page);
@@ -342,6 +388,7 @@ for (const failure of ['transformationThrows', 'projectionThrows']) {
         page.pour(); page.flush();
         assert.equal(page.delivery.hidden, false);
         options[failure] = true;
+        page.bounds.height += 10;
         page.observers[0].callback();
         assert.doesNotThrow(() => page.flush());
         assertCleanedUp(page);

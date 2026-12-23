@@ -95,7 +95,9 @@ a:focus-visible, button:focus-visible {
 
 strong { font-weight: 600; color: var(--bone); }
 
-ul, ol { margin: 0; padding: 0; list-style: none; }
+/* Keep native list semantics when the design supplies its own visual markers. */
+ul, ol { margin: 0; padding: 0; }
+li::marker { font-size: 0; color: transparent; }
 
 img, svg { display: block; max-width: 100%; }
 

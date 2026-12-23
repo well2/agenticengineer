@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forge in practice – from bug report to deployment | Jiří Studnička</title>
+  <meta name="description" content="Try a checkout fix. See how to control Forge through your own AI agent and how Cognera Harness selects tools to write and review the code.">
+  <meta name="author" content="Jiří Studnička">
+  <meta name="robots" content="max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://agenticengineer.cz/en/forge/">
+  <link rel="alternate" hreflang="cs" href="https://agenticengineer.cz/forge/">
+  <link rel="alternate" hreflang="en" href="https://agenticengineer.cz/en/forge/">
+  <link rel="alternate" hreflang="x-default" href="https://agenticengineer.cz/forge/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Agentic Engineer">
+  <meta property="og:title" content="Forge in practice – from bug report to deployment | Jiří Studnička">
+  <meta property="og:description" content="Try a checkout fix. See how to control Forge through your own AI agent and how Cognera Harness selects tools to write and review the code.">
+  <meta property="og:url" content="https://agenticengineer.cz/en/forge/">
+  <meta property="og:image" content="https://agenticengineer.cz/assets/forge-en.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A Forge walkthrough showing the delivery options in a checkout prototype.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="cs_CZ">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Forge in practice – from bug report to deployment | Jiří Studnička">
+  <meta name="twitter:description" content="Try a checkout fix. See how to control Forge through your own AI agent and how Cognera Harness selects tools to write and review the code.">
+  <meta name="twitter:image" content="https://agenticengineer.cz/assets/forge-en.jpg">
+  <meta name="twitter:image:alt" content="A Forge walkthrough showing the delivery options in a checkout prototype.">
+  <meta name="theme-color" content="#0c0a07">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/fonts.css?v=2d51ff3495d9">
+  <link rel="stylesheet" href="/css/tokens.css?v=bebe0352d056">
+  <link rel="stylesheet" href="/css/layout.css?v=bfaf1a2ee310">
+  <link rel="stylesheet" href="/css/components.css?v=fc3951509a3a">
+  <link rel="stylesheet" href="/css/ecosystem.css?v=54d33a2de129">
+  <link rel="stylesheet" href="/css/motion.css?v=7ec8358e9b1f">
+  <link rel="stylesheet" href="/css/forge.css?v=ca3268579b70">
+  <link rel="preload" href="/assets/fonts/fraunces-normal-300-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {"@type": "Person", "@id": "https://agenticengineer.cz/#jiri-studnicka", "name": "Jiří Studnička", "url": "https://agenticengineer.cz/"},
+      {"@type": "WebSite", "@id": "https://agenticengineer.cz/#website", "url": "https://agenticengineer.cz/", "name": "Agentic Engineer", "inLanguage": ["cs", "en"], "publisher": {"@id": "https://agenticengineer.cz/#jiri-studnicka"}},
+      {"@type": "BreadcrumbList", "@id": "https://agenticengineer.cz/en/forge/#breadcrumbs", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Agentic Engineer", "item": "https://agenticengineer.cz/en/"}, {"@type": "ListItem", "position": 2, "name": "Forge in practice", "item": "https://agenticengineer.cz/en/forge/"}]},
+      {"@type": "ImageObject", "@id": "https://agenticengineer.cz/en/forge/#image", "url": "https://agenticengineer.cz/assets/forge-en.jpg", "width": 1200, "height": 630},
+      {"@type": "WebPage", "@id": "https://agenticengineer.cz/en/forge/#page", "url": "https://agenticengineer.cz/en/forge/", "name": "Forge in practice – from bug report to deployment | Jiří Studnička", "description": "Try a checkout fix. See how to control Forge through your own AI agent and how Cognera Harness selects tools to write and review the code.", "inLanguage": "en", "dateModified": "2026-12-23", "isPartOf": {"@id": "https://agenticengineer.cz/#website"}, "breadcrumb": {"@id": "https://agenticengineer.cz/en/forge/#breadcrumbs"}, "primaryImageOfPage": {"@id": "https://agenticengineer.cz/en/forge/#image"}, "mainEntity": {"@id": "https://agenticengineer.cz/en/forge/#article"}},
+      {"@type": "Article", "@id": "https://agenticengineer.cz/en/forge/#article", "url": "https://agenticengineer.cz/en/forge/", "mainEntityOfPage": {"@id": "https://agenticengineer.cz/en/forge/#page"}, "headline": "How I fix a checkout bug with Forge", "description": "Try a checkout fix. See how to control Forge through your own AI agent and how Cognera Harness selects tools to write and review the code.", "author": {"@id": "https://agenticengineer.cz/#jiri-studnicka"}, "inLanguage": "en", "dateCreated": "2026-12-23", "datePublished": "2026-12-23", "dateModified": "2026-12-23", "image": {"@id": "https://agenticengineer.cz/en/forge/#image"}, "about": {"@id": "https://agenticengineer.cz/#forge", "@type": "Thing", "name": "Forge", "url": "https://agenticengineer.cz/#forge", "description": "Forge coordinates software development with AI agents. Any harness authorized to use the Forge CLI or Supervisor’s private API can control it."}, "mentions": [{"@id": "https://agenticengineer.cz/#harness", "@type": "Thing", "name": "Cognera Harness", "url": "https://agenticengineer.cz/#harness", "description": "A modular layer in Forge that connects existing AI harnesses and selects a tool and model for each development step."}]}
+    ]
+  }
+  </script>
+</head>
+<body class="forge-guide">
+  <a class="skip mono" href="#main">Skip to content</a>
+  <header class="site-head" id="siteHead">
+    <a class="brand" href="/en/" aria-label="agenticengineer.cz – Back to Jiří Studnička’s profile">
+      <svg class="mark" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10 24 L32 9 L54 24"/>
+        <path d="M16 24 V42 M48 24 V42"/>
+        <path d="M16 31 H48"/>
+        <rect x="25" y="26.5" width="14" height="9" rx="4.5"/>
+        <path d="M48 31 H54 V38 H59"/>
+        <path d="M32 35.5 V47"/>
+        <rect x="13" y="42" width="38" height="15" rx="3"/>
+        <path d="M13 49.5 H51 M25 42 V49.5 M39 42 V49.5 M32 49.5 V57"/>
+      </svg>
+      <span class="wordmark mono">agenticengineer<em>.cz</em></span>
+    </a>
+    <nav class="nav site-nav mono" aria-label="Main navigation">
+      <a href="/en/#spoluprace">Services</a>
+      <a href="/en/#kovarna">Forge overview</a>
+      <a href="/en/forge/" aria-current="page">Forge&nbsp;in practice</a>
+      <a href="/en/#pribeh">About</a>
+      <a href="#dno" class="nav-cta">Contact</a>
+    </nav>
+    <a href="/forge/" class="lang-switch" id="languageSwitch" lang="cs" hreflang="cs" aria-label="CZ — Přepnout do češtiny">CZ</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article id="article" aria-labelledby="guide-title">
+      <header class="guide-intro" id="ukazka">
+        <div class="guide-heading">
+          <nav class="crumbs mono" aria-label="Breadcrumb">
+            <a href="/en/">Agentic Engineer</a> <span aria-hidden="true">/</span> <span aria-current="page">Forge in practice</span>
+          </nav>
+          <h1 id="guide-title">How I fix a checkout bug with Forge</h1>
+          <p class="section-lede"><strong>“When I switch delivery methods, my address disappears.”</strong> That one sentence might be all a developer gets. For the shopper, it could be a reason to leave. Here’s how I use Forge to turn that report into a task for an AI agent and check the result.</p>
+          <p class="byline">Walkthrough by <a rel="author" href="/en/#pribeh">Jiří Studnička</a> · <time datetime="2026-12-23">23 December 2026</time></p>
+          <a class="guide-next mono" href="#postup">Follow the fix <span aria-hidden="true">↓</span></a>
+        </div>
+        <section class="checkout" id="prototyp" aria-label="Example checkout">
+          <div class="checkout-paper">
+            <div class="checkout-top">
+              <div><p class="mono">Fixed prototype</p><h2>Delivery</h2></div>
+              <svg class="parcel" viewBox="0 0 128 88" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 67h12c16 0 20 15 37 15h13" stroke-dasharray="3 5"/>
+                <circle cx="7" cy="67" r="4" fill="currentColor"/>
+                <path d="m45 21 38-15 38 15-38 17z" fill="#efb467"/>
+                <path d="m45 21 38 17v43L45 62z" fill="#ffda9d"/>
+                <path d="m83 38 38-17v41L83 81z" fill="#e1a34e"/>
+                <path d="M58 16 96 32v15l10-4V28L68 12z" fill="#fff1cd"/>
+                <path d="m53 39 21 9v17l-21-9z" fill="#fff5df"/>
+                <path d="m58 47 10 4m-10 2 6 2"/>
+                <path d="m110 57 5-2M27 29h10m-19 9h15m-4 9h8"/>
+              </svg>
+            </div>
+            <fieldset>
+              <legend>Delivery method</legend>
+              <div class="delivery-options">
+                <label><input type="radio" name="delivery" id="homeDelivery" value="home" checked>Home delivery</label>
+                <label><input type="radio" name="delivery" id="pickup" value="pickup">Pickup point</label>
+              </div>
+              <div class="address-choice">
+                <label for="address">Delivery address</label>
+                <select id="address" autocomplete="off">
+                  <option value="sample-1">8 Well Street, Tábor</option>
+                  <option value="sample-2">12 Lime Street, Písek</option>
+                  <option value="sample-3">5 Field Road, Třeboň</option>
+                </select>
+              </div>
+              <div class="pickup-choice">
+                <p>Selected pickup point</p><strong>Station locker, Tábor</strong>
+              </div>
+            </fieldset>
+            <p class="checkout-status" id="deliveryStatus" role="status" data-return="Now switch back to home delivery." data-pass="The same address is still selected." data-fail="The address changed. Try again."
+              data-prompt="Now switch to pickup and back." data-default="The first address can hide the bug. Try again with 12 Lime Street.">Select 12 Lime Street, switch to pickup and back. Is the same address still selected?</p>
+          </div>
+          <p class="checkout-note">Fictional data. Your selection stays on this page.</p>
+          <a class="guide-next mono" href="#kod">How a requirement becomes a test <span aria-hidden="true">↓</span></a>
+          <a class="overview-return" href="/en/#forge"><span aria-hidden="true">←</span> Core features in the Forge overview</a>
+        </section>
+      </header>
+
+      <nav class="nav guide-chapters mono" aria-label="Guide chapters">
+        <a href="#ukazka">Example</a>
+        <a href="#postup">Steps</a>
+        <a href="#integrace">Agents</a>
+        <a href="#dalsi-moduly">More modules</a>
+      </nav>
+
+      <section class="guide-section" id="postup" aria-labelledby="process-title">
+        <div class="section-heading">
+          <h2 id="process-title">From report to fix</h2>
+          <p>Forge coordinates AI agents in software development. Customers can follow one report from the first question to release.</p>
+          <ul class="topic-index">
+            <li><a href="#prijem">Bug report</a></li>
+            <li><a href="#navrh">Checkout prototype</a></li>
+            <li><a href="#kod">How a requirement becomes a test</a></li>
+            <li><a href="#overeni">Verifying the fix</a></li>
+            <li><a href="#nasazeni">Deployment</a></li>
+          </ul>
+        </div>
+        <ol class="guide-steps">
+          <li id="prijem">
+            <div class="step-copy">
+              <p class="step-label mono">Intake · Anvil</p>
+              <h3>The customer reports a bug</h3>
+              <p>The customer submits a report from their app. A separate GitHub repository lets them follow progress and answer questions without access to Forge or the source code. Intake creates an internal issue and Anvil checks the request against the checkout code.</p>
+              <p>Should the address survive signing in on another device? In this example, the customer confirms that it only needs to last for the current checkout. The agent working on the code gets that answer too.</p>
+            </div>
+          </li>
+          <li id="navrh">
+            <div class="step-copy">
+              <p class="step-label mono">Prototype · approval</p>
+              <h3>We try the interaction first</h3>
+              <p>I ask for a clickable prototype with sample data, like the <a href="#prototyp">checkout above</a>. The customer can open the review package offline and return a file with notes tied to that version. Forge rejects feedback for a different or outdated version on import.</p>
+              <p>Several issues in a project can share one design. If I require a prototype review, implementation waits. Approving the design does not start work on the code.</p>
+            </div>
+          </li>
+          <li id="kod">
+            <div class="step-copy">
+              <p class="step-label mono">Forge · CogneraSpec</p>
+              <h3>How a requirement becomes a test</h3>
+              <p>CogneraSpec connects the requirement to a task and a test. When a check needs human judgment, the plan can specify a manual procedure instead. Here the expected outcome is clear.</p>
+              <dl class="criterion">
+                <dt>Given</dt><dd>The selected delivery address is 12 Lime Street, Písek.</dd>
+                <dt>When</dt><dd>I switch to pickup and then back to home delivery.</dd>
+                <dt>Then</dt><dd>The checkout still has 12 Lime Street, Písek selected.</dd>
+              </dl>
+              <p>The agent changes the code in its own Git worktree. Forge coordinates review, runs tests and opens a pull request. After a repair, Forge can rerun just the failed, unfinished and affected tests. Final verification still runs the full plan.</p>
+              <a class="overview-return" href="/en/#cogneraspec"><span aria-hidden="true">←</span> CogneraSpec in the Forge overview</a>
+            </div>
+          </li>
+          <li id="overeni">
+            <div class="step-copy">
+              <p class="step-label mono">Temper · acceptance</p>
+              <h3>Which address came back?</h3>
+              <p>The test has to find the exact address the shopper chose. A check that only looks for a nonempty field would pass even if the checkout always reset to the first option.</p>
+              <p>Temper can ask an agent to navigate the page, then use a fixed rule to check the selected value. It records the result against the criterion and step, with a screenshot when capture is enabled. The team can see which revision passed.</p>
+            </div>
+          </li>
+          <li id="nasazeni">
+            <div class="step-copy">
+              <p class="step-label mono">Intake · Temper · Rivet</p>
+              <h3>The fix reaches the customer</h3>
+              <p>After the merge, Intake can send a specific revision to Temper for release verification and request a deployment plan from Rivet. If the code changes in between, the new revision needs another check.</p>
+              <p>The target environment sets the approval rules. The owner can approve an individual plan or explicitly enable automatic approval. Production requires separate permission. Rivet checks the result after deployment and Intake updates the customer’s original request.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="guide-section integrations" id="integrace" aria-labelledby="integrations-title">
+        <div class="section-heading">
+          <h2 id="integrations-title">Who runs Forge? Who writes code?</h2>
+          <p>My agent passes my instructions to Forge. One tool can fix the checkout and another can review the change.</p>
+          <ul class="topic-index">
+            <li><a href="#operator">Controlling Forge through an agent</a></li>
+            <li><a href="#harness">Cognera Harness</a></li>
+            <li><a href="#dalsi-harness">Other coding tools</a></li>
+            <li><a href="#dohled">Monitoring and holds</a></li>
+            <li><a href="#aplikace">Multiple repositories</a></li>
+          </ul>
+        </div>
+        <div class="topic-list">
+          <section id="operator">
+            <h3>Can I control Forge through my own AI assistant?</h3>
+            <p><strong>Any harness can control Forge</strong> if it has permission to run the Forge CLI on the host machine or call Supervisor’s private HTTP API from within my network. This requires no custom plugin.</p>
+            <p>I can work in T3 Code or use Codex or Claude Code directly. Assistants such as Grok Bot, ChatGPT Dots or Muse can also control Forge if they have the same access. Forge provides portable <code>forge-operator</code> instructions for these agents.</p>
+            <p>“Did the checkout fix pass its tests? Show me what needs my approval.” My agent retrieves the results from Forge and shows me the code changes.</p>
+            <p>“Merge only this version of the fix.” My agent relays my approval for that specific revision. If someone has pushed another change in the meantime, Forge won’t merge it under the earlier approval. Forge records the outcome.</p>
+            <a class="overview-return" href="/en/#operator"><span aria-hidden="true">←</span> Agent control in the Forge overview</a>
+          </section>
+          <section id="harness">
+            <h3>What does Cognera Harness do?</h3>
+            <p>A model proposes an edit. A harness lets it open a file, change the code and run a test. <strong>Cognera Harness is a modular layer that connects existing harnesses.</strong> Each has its own adapter, so I can use Codex to fix the checkout and Claude Code to review the change.</p>
+            <p>Forge integrates directly with Claude Code, Codex, OpenCode and Google Antigravity. I can pick a harness, model and reasoning level for each step. Automatic selection weighs the task, risk, project rules and available account capacity.</p>
+            <p>Antigravity can run selected Forge jobs. For eligible steps, Claude Code and Codex can delegate to a limited number of subagents. Usage reports break down activity by launch and model and flag incomplete figures.</p>
+            <p id="t3-code">If I use T3 Code, I can import selected account profiles from my local installation into Cognera Harness. I review and confirm the proposed changes first. Each tool continues to manage its own sign-in.</p>
+            <a class="overview-return" href="/en/#harness"><span aria-hidden="true">←</span> Cognera Harness in the Forge overview</a>
+          </section>
+          <section id="dalsi-harness">
+            <h3>How can another harness edit the code?</h3>
+            <p>I can connect any other harness by writing an adapter and registering it in Forge as a local plugin. The adapter translates the request into a command the harness understands and maps its output back to a Forge result. Forge still starts the process, enforces time limits, handles cancellation and records the run.</p>
+            <p>I select a plugin explicitly for the job. Automatic selection is limited to the four built-in integrations. Plugins run with the local user’s permissions, so I only register code I trust.</p>
+            <p>A plugin can edit the checkout code. For a read-only review or a step that prohibits tools or access to GitHub credentials, Forge requires a built-in integration that supports the restriction.</p>
+            <a class="overview-return" href="/en/#harness"><span aria-hidden="true">←</span> Cognera Harness in the Forge overview</a>
+          </section>
+          <section id="dohled">
+            <h3>What can I monitor or pause?</h3>
+            <p>Supervisor watches jobs and modules. The owner can put a job or an entire chain on hold. The current step can finish. The hold survives a restart and only the owner can release it.</p>
+            <p>If Forge stalls, I can compare the timing of the delay with slow database reads in the diagnostics. When a request ID is available, I can trace the specific call. A match in timing gives me a lead to investigate.</p>
+          </section>
+          <section id="aplikace">
+            <h3>What if an application spans repositories?</h3>
+            <p>The application catalog connects a frontend, API and shared libraries to their repositories and dependencies. Anvil can suggest which changes belong together. Independent jobs can run in a batch and dependent work can follow a chain.</p>
+            <p>When a bug surfaces after delivery, the team can review a proposed rule for future work in that project. For the checkout, the rule might suggest testing the return to an address other than the default.</p>
+          </section>
+        </div>
+      </section>
+
+      <section class="guide-section" id="dalsi-moduly" aria-labelledby="outside-title">
+        <div class="section-heading"><h2 id="outside-title">When do research and marketing help?</h2></div>
+        <div class="outside-copy">
+          <p>For this checkout fix, we know the problem and how to check the solution. Sometimes a team still needs to decide what to build or find out whether people heard about a release.</p>
+          <p><a href="/en/#bellows">Bellows</a> finds public sources, checks quotations and presents evidence for and against an idea. If the team accepts the findings, Intake can include them in the brief.</p>
+          <p><a href="/en/#marketing">Marketing</a> prepares a campaign, presents the exact post for approval and can publish it with the right permissions. We can connect Google Search Console and GA4 to assess campaign results.</p>
+          <p>For generative engine optimization (GEO), I look at specific questions people ask AI assistants. Marketing records whether an answer cited the site, mentioned it or left it out. If the answer is unavailable, the record says so.</p>
+          <a class="overview-return" href="/en/#moduly"><span aria-hidden="true">←</span> All six modules in the Forge overview</a>
+        </div>
+      </section>
+    </article>
+    <section class="bottom" id="dno" aria-labelledby="contact-title">
+      <div class="waterline" aria-hidden="true"></div>
+      <h2 id="contact-title">Where do requirements get lost on your team?</h2>
+      <p class="section-lede">Send me an example. We’ll work out what needs to happen, who decides and how to check the result.</p>
+      <div class="contact-links">
+        <a class="btn btn-water" href="mailto:info@cognera.cz">info@cognera.cz</a>
+        <a class="btn btn-water" href="https://www.linkedin.com/in/jiristudnicka/" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span><span class="sr-only">(opens in a new window)</span></a>
+        <a class="btn btn-water" href="https://github.com/well2" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span><span class="sr-only">(opens in a new window)</span></a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-foot">
+    <p class="mono">© <span id="year">2026</span> Jiří Studnička · agenticengineer.cz</p>
+    <p class="footer-links"><a href="/en/">Profile and services</a> · <a href="/llms.txt">Overview for AI assistants</a></p>
+  </footer>
+
+  <script src="/js/main.js?v=f3d780667877" defer></script>
+  <script src="/js/checkout-demo.js?v=34f80b2155ef" defer></script>
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9b236464fa014e0282c1070d099108cd"}'></script>
+</body>
+</html>

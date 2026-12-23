@@ -1,0 +1,22 @@
+/* Capture the guide at 1200 × 630 with this stylesheet applied for sharing. */
+.site-head, .guide-intro .guide-next, .checkout-note, .checkout .overview-return, .byline time, .skip { display: none; }
+.guide-intro {
+  height: 630px;
+  padding: 48px 64px;
+  gap: 48px;
+  grid-template-columns: minmax(0, 1fr) 440px;
+  background: radial-gradient(ellipse at 87% 55%, #3b2613, transparent 62%), var(--ink-0);
+}
+.crumbs { font-size: 1.25rem; }
+.crumbs a { text-decoration: none; color: var(--ember-soft); }
+.guide-heading h1 { font-size: 4.65rem; max-width: 13ch; }
+.guide-heading .section-lede, .byline { font-size: 0; }
+.guide-heading .section-lede strong {
+  display: block;
+  font: 400 1.52rem/1.45 var(--font-body);
+  color: var(--bone-dim);
+}
+.guide-heading .section-lede { max-width: 520px; }
+.byline a { color: var(--ember); text-decoration: none; font: 500 1.08rem var(--font-mono); }
+.byline a::after { content: "  ·  agenticengineer.cz"; }
+.checkout-paper { padding: 2rem; }

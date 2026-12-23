@@ -1,4 +1,4 @@
-/* Start the decorative 3D model after the first paint without moving focus. */
+/* Start the decorative 3D model when its controls are in view, without moving focus. */
 const mount = document.getElementById('wellModel');
 const figure = mount?.closest?.('.hero-well');
 const status = document.getElementById('wellLoadStatus');
@@ -18,6 +18,8 @@ const messages = english
 // Both halves of Three.js are requested together with the model code. Discovering them one
 // import at a time is what delays the model most on a slow connection.
 const ENGINE_MODULES = ['../vendor/three/three.module.min.js', '../vendor/three/three.core.min.js'];
+const CONTROL_THRESHOLD = 0.65;
+let observer;
 let requested = false;
 let initialized = false;
 let ready = false;
@@ -88,8 +90,16 @@ async function start() {
     }
 }
 
+function stopWatching() {
+    observer?.disconnect();
+    observer = undefined;
+    figure?.removeEventListener('focusin', schedule);
+    figure?.removeEventListener('pointerdown', schedule);
+}
+
 function schedule() {
     if (frame || requested || !active || suspended || saveData) return;
+    stopWatching();
     frame = requestAnimationFrame(() => {
         frame = requestAnimationFrame(() => {
             frame = 0;
@@ -98,10 +108,30 @@ function schedule() {
     });
 }
 
+function watchStage() {
+    if (observer || frame || requested || !active || suspended || saveData) return;
+    if (!window.IntersectionObserver) return schedule();
+    try {
+        observer = new window.IntersectionObserver((entries, source) => {
+            if (source !== observer) return;
+            const entry = entries[entries.length - 1];
+            // In landscape the viewport itself may be shorter than the control area.
+            const shortViewport = entry.rootBounds && entry.rootBounds.height <= entry.boundingClientRect.height * CONTROL_THRESHOLD;
+            if (entry.isIntersecting && (shortViewport || entry.intersectionRatio >= CONTROL_THRESHOLD)) schedule();
+        }, { threshold: [0, CONTROL_THRESHOLD] });
+        observer.observe(mount);
+        figure?.addEventListener('focusin', schedule);
+        figure?.addEventListener('pointerdown', schedule);
+    } catch {
+        schedule();
+    }
+}
+
 if (mount) {
     if (saveData) { report(messages.saveData); showStatic(); }
-    else schedule();
+    else watchStage();
     window.addEventListener('pagehide', (event) => {
+        stopWatching();
         cancelAnimationFrame(frame);
         frame = 0;
         suspended = true;
@@ -111,6 +141,6 @@ if (mount) {
         if (!active) return;
         suspended = false;
         if (model) initializeModel();
-        else schedule();
+        else watchStage();
     });
 }

@@ -1,106 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
-import { runInNewContext } from "node:vm";
-
-const source = readFileSync(new URL("../js/main.js", import.meta.url), "utf8");
-
-function createPage(options = {}) {
-  const events = new Map();
-  const frames = [];
-  const elements = new Map();
-  const links = [];
-  const window = {
-    scrollY: options.scrollY ?? 0,
-    innerHeight: options.innerHeight ?? 1000,
-    innerWidth: options.innerWidth ?? 1440,
-    scrollPaddingTop: options.scrollPaddingTop ?? "0px",
-    getComputedStyle: () => ({ scrollPaddingTop: window.scrollPaddingTop }),
-    matchMedia: () => ({ get matches() { return window.innerWidth >= 1100; } }),
-    addEventListener(name, handler) {
-      const handlers = events.get(name) || [];
-      handlers.push(handler);
-      events.set(name, handlers);
-    },
-    requestAnimationFrame(callback) {
-      frames.push(callback);
-      return frames.length;
-    },
-  };
-
-  function element(id, top = 0, height = 0) {
-    const classes = new Set();
-    const attributes = new Map();
-    const item = {
-      id, top, height, style: {}, textContent: "",
-      classList: {
-        contains: (name) => classes.has(name),
-        toggle(name, enabled) {
-          if (enabled) classes.add(name);
-          else classes.delete(name);
-        },
-      },
-      setAttribute: (name, value) => attributes.set(name, value),
-      removeAttribute: (name) => attributes.delete(name),
-      getAttribute: (name) => attributes.get(name) ?? null,
-      getBoundingClientRect: () => ({ top: item.top - window.scrollY, height: item.height }),
-    };
-    elements.set(id, item);
-    return item;
-  }
-
-  element("siteHead", 0, options.headerHeight ?? 64);
-  element("depthReadout").textContent = "initial";
-  element("railBucket");
-  element("year");
-  element("top");
-  const positions = options.sections ?? { kovarna: 1000, pribeh: 2000, firmy: 3000, dno: 4300 };
-  for (const [id, top] of Object.entries(positions)) element(id, top);
-  for (const id of options.navigation ?? Object.keys(positions)) {
-    const link = element(`link-${id}`);
-    link.hash = `#${id}`;
-    links.push(link);
-  }
-  for (const id of options.missing ?? []) elements.delete(id);
-  const depthMarks = (options.depthMarks ?? []).map((id) => ({
-    textContent: "0",
-    writes: 0,
-    closest: (selector) => (selector === "section" ? elements.get(id) ?? null : null),
-  }));
-  for (const mark of depthMarks) {
-    let text = mark.textContent;
-    Object.defineProperty(mark, "textContent", { get: () => text, set(value) { text = value; mark.writes++; } });
-  }
-
-  const document = {
-    documentElement: { lang: options.lang ?? "cs", scrollHeight: options.scrollHeight ?? 5000 },
-    getElementById: (id) => elements.get(id) ?? null,
-    querySelectorAll(selector) {
-      if (selector === "[data-depth]") return depthMarks;
-      assert.equal(selector, ".nav a[href^='#']");
-      return links;
-    },
-  };
-  runInNewContext(source, { window, document, Date });
-
-  return {
-    window, document, elements, links, frames, depthMarks,
-    emit(name) {
-      for (const handler of events.get(name) || []) handler();
-    },
-    flush() {
-      for (const callback of frames.splice(0)) callback();
-    },
-    scrollTo(position) {
-      window.scrollY = position;
-      this.emit("scroll");
-      this.flush();
-    },
-    current() {
-      return links.filter((link) => link.classList.contains("active")).map((link) => link.hash);
-    },
-  };
-}
+import { createPage } from "./helpers/main-page.mjs";
 
 test("initial header is expanded and the hero has no active section", () => {
   const page = createPage();
@@ -199,12 +99,128 @@ test("returning to the hero clears the active link and aria-current", () => {
   assert.ok(page.links.every((link) => link.getAttribute("aria-current") === null));
 });
 
+test("the guide highlights its chapter and the step under the header independently", () => {
+  const page = createPage({
+    sections: { postup: 800, integrace: 2300 },
+    topics: { kod: [1300, 500], overeni: [1800, 300] },
+    scrollPaddingTop: "136px",
+  });
+  page.scrollTo(1164);
+  assert.deepEqual(page.current(), ["#postup"]);
+  assert.equal(page.elements.get("topic-kod").getAttribute("aria-current"), "location");
+  page.scrollTo(1664);
+  assert.deepEqual(page.current(), ["#postup"]);
+  assert.equal(page.elements.get("topic-kod").getAttribute("aria-current"), null);
+  assert.equal(page.elements.get("topic-overeni").getAttribute("aria-current"), "location");
+  page.scrollTo(2300);
+  assert.deepEqual(page.current(), ["#integrace"]);
+  assert.ok(page.topicLinks.every(link => !link.classList.contains("active")));
+});
+
+test("topic tracking skips missing targets and clears the highlight in the space between steps", () => {
+  const page = createPage({ topics: { broken: [0, null], kod: [900, 200], overeni: [1200, 300] } });
+  page.scrollTo(800);
+  assert.equal(page.elements.get("topic-kod").getAttribute("aria-current"), "location");
+  page.scrollTo(1000);
+  assert.ok(page.topicLinks.every(link => link.getAttribute("aria-current") === null));
+  page.scrollTo(1100);
+  assert.equal(page.elements.get("topic-overeni").getAttribute("aria-current"), "location");
+});
+
+test("switching languages preserves the visible deep link and follows a later step", () => {
+  const page = createPage({
+    sections: { postup: 600, integrace: 2400 }, topics: { kod: [900, 500], overeni: [1400, 500] },
+    languageSwitch: true, hash: "#kod", scrollY: 800,
+  });
+  const language = page.elements.get("languageSwitch");
+  assert.equal(language.hash, "#kod");
+  page.scrollTo(1400);
+  assert.equal(language.hash, "#overeni");
+  page.scrollTo(2000);
+  assert.equal(language.hash, "#postup");
+  page.scrollTo(0);
+  assert.equal(language.hash, "");
+});
+
+test("an unknown fragment is never forwarded to the translation, even after history changes", () => {
+  const page = createPage({ languageSwitch: true, hash: "#unknown" });
+  const language = page.elements.get("languageSwitch");
+  assert.equal(language.hash, "");
+  page.elements.get("kovarna").height = 900;
+  page.window.scrollY = 850;
+  page.window.location.hash = "#kovarna";
+  page.emit("hashchange");
+  page.flush();
+  assert.equal(language.hash, "#kovarna");
+  page.window.location.hash = "#removed";
+  page.emit("pageshow");
+  page.flush();
+  assert.equal(language.hash, "");
+});
+
 test("the last section is current at the bottom even when it cannot reach the header", () => {
   const page = createPage();
   page.scrollTo(3998);
   assert.deepEqual(page.current(), ["#firmy"]);
   page.scrollTo(4000);
   assert.deepEqual(page.current(), ["#dno"]);
+});
+
+test("the guide contact replaces the page marker and restores it when returning to a chapter", () => {
+  const page = createPage({ guide: true, sections: { postup: 860, dno: 4400 }, languageSwitch: true });
+  const marker = page.elements.get("pageLink");
+  assert.equal(marker.getAttribute("aria-current"), "page");
+  page.scrollTo(4000);
+  assert.deepEqual(page.current(), ["#dno"]);
+  assert.equal(marker.getAttribute("aria-current"), null);
+  assert.equal(page.elements.get("languageSwitch").hash, "#dno");
+  page.scrollTo(1800);
+  assert.deepEqual(page.current(), ["#postup"]);
+  assert.equal(marker.getAttribute("aria-current"), "page");
+});
+
+test("a non-sticky chapter row and a resized sticky row both activate the intended chapter", () => {
+  const page = createPage({
+    guide: true, sections: { ukazka: 0, postup: 1000 }, margins: { postup: "46px" }, scrollPaddingTop: "120px",
+  });
+  page.scrollTo(830);
+  assert.deepEqual(page.current(), ["#ukazka"]);
+  page.scrollTo(834);
+  assert.deepEqual(page.current(), ["#postup"]);
+  page.elements.get("postup").margin = "-24px";
+  page.emit("resize");
+  page.flush();
+  assert.deepEqual(page.current(), ["#ukazka"]);
+  page.scrollTo(888);
+  assert.deepEqual(page.current(), ["#postup"]);
+});
+
+test("the language switch follows the visible integration or module after scrolling", () => {
+  const page = createPage({
+    sections: { kovarna: 1000 }, languageSwitch: true,
+    topics: { harness: [1500, 400], intake: [2100, 300], missing: [2700, null] },
+  });
+  for (const [position, target] of [[1500, "#harness"], [2100, "#intake"], [2600, "#kovarna"]]) {
+    page.scrollTo(position);
+    assert.equal(page.elements.get("languageSwitch").hash, target);
+    assert.deepEqual(page.current(), ["#kovarna"]);
+  }
+});
+
+test("a shared row highlights only the requested card, even with a scroll margin", () => {
+  const page = createPage({
+    sections: { kovarna: 1000 }, hash: "#cogneraspec", languageSwitch: true,
+    topics: { supervisory: [2000, 400], cogneraspec: [2000, 400] },
+    margins: { supervisory: "68px", cogneraspec: "68px" }, scrollPaddingTop: "110px",
+  });
+  page.scrollTo(1822);
+  assert.equal(page.elements.get("topic-supervisory").getAttribute("aria-current"), null);
+  assert.equal(page.elements.get("topic-cogneraspec").getAttribute("aria-current"), "location");
+  assert.equal(page.elements.get("languageSwitch").hash, "#cogneraspec");
+  page.window.location.hash = "#removed";
+  page.emit("hashchange");
+  page.flush();
+  assert.equal(page.elements.get("languageSwitch").hash, "#supervisory");
 });
 
 test("navigation tracking includes a taller mobile header", () => {
@@ -289,6 +305,26 @@ test("page load and browser history restoration refresh layout-dependent state",
 test("the footer year reflects the current calendar year", () => {
   const page = createPage();
   assert.equal(page.elements.get("year").textContent, String(new Date().getFullYear()));
+});
+
+test("the first layout waits for a frame and uses the latest scroll position", () => {
+  const page = createPage({ beforePaint: true });
+  assert.equal(page.elements.get("depthReadout").textContent, "initial");
+  page.emit("load");
+  assert.equal(page.frames.length, 1);
+  page.scrollTo(2000);
+  assert.deepEqual(page.current(), ["#pribeh"]);
+});
+
+test("opening a disclosure refreshes section marks even without a window resize", () => {
+  const page = createPage({ observeSize: true, depthMarks: ["kovarna"] });
+  assert.equal(page.depthMarks[0].textContent, "9");
+  page.document.documentElement.scrollHeight += 4000;
+  page.window.onSizeChange();
+  page.window.onSizeChange();
+  assert.equal(page.frames.length, 1);
+  page.flush();
+  assert.equal(page.depthMarks[0].textContent, "5");
 });
 
 test("a missing year element does not prevent the remaining enhancements", () => {

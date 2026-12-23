@@ -3,16 +3,30 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://agenticengineer.cz/</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="cs" href="https://agenticengineer.cz/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://agenticengineer.cz/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://agenticengineer.cz/"/>
   </url>
   <url>
     <loc>https://agenticengineer.cz/en/</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="cs" href="https://agenticengineer.cz/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://agenticengineer.cz/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://agenticengineer.cz/"/>
+  </url>
+  <url>
+    <loc>https://agenticengineer.cz/forge/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://agenticengineer.cz/forge/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agenticengineer.cz/en/forge/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agenticengineer.cz/forge/"/>
+  </url>
+  <url>
+    <loc>https://agenticengineer.cz/en/forge/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://agenticengineer.cz/forge/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agenticengineer.cz/en/forge/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agenticengineer.cz/forge/"/>
   </url>
 </urlset>

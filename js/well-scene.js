@@ -5,7 +5,7 @@ import { createWellTransformationEffects } from './well-transformation-effects.j
 import { createWellCanopy } from './well-canopy.js';
 import { getCourseHeight, WELL_COURSES } from './well-layout.mjs';
 
-export function createWellScene(THREE) {
+export function createWellScene(THREE, { softShadows = true } = {}) {
     const scene = new THREE.Scene();
     const sculpture = new THREE.Group();
     scene.add(sculpture);
@@ -46,23 +46,29 @@ export function createWellScene(THREE) {
         shape.closePath();
         const geometry = new THREE.ExtrudeGeometry(shape, {
             depth: height, bevelEnabled: true, bevelSegments: 2,
-            steps: 1, bevelSize: 0.017, bevelThickness: Math.min(0.018, height * 0.08), curveSegments: 12,
+            steps: 1, bevelSize: 0.017, bevelThickness: Math.min(0.018, height * 0.08), curveSegments: 4,
         });
         geometry.rotateX(-Math.PI / 2);
         return geometry;
     }
 
+    // The base, middle courses and rim have distinct profiles. Rotate identical
+    // stones in place instead of triangulating and uploading all 60 separately.
+    const sections = 10;
+    const width = Math.PI * 2 / sections;
+    const profiles = new Map();
     const courses = Array.from({ length: WELL_COURSES.count }, (_, layer) => {
         const group = new THREE.Group();
         group.name = `well-course-${layer}`;
         sculpture.add(group);
-        const sections = 10;
-        const width = Math.PI * 2 / sections;
+        const radius = layer === WELL_COURSES.count - 1 ? 1.23 : 1.16;
+        const height = getCourseHeight(layer);
+        const key = `${radius}/${height}`;
+        if (!profiles.has(key)) profiles.set(key, stoneArc(0.007, width - 0.007, radius, 0.8, height));
+        const geometry = profiles.get(key);
         for (let segment = 0; segment < sections; segment++) {
-            const start = segment * width + (layer % 2) * width / 2;
-            const radius = layer === WELL_COURSES.count - 1 ? 1.23 : 1.16;
-            const geometry = stoneArc(start + 0.007, start + width - 0.007, radius, 0.8, getCourseHeight(layer));
-            mesh(geometry, stones[(segment + layer) % stones.length], group);
+            const stone = mesh(geometry, stones[(segment + layer) % stones.length], group);
+            stone.rotation.y = (segment + (layer % 2) / 2) * width;
         }
         return group;
     });
@@ -166,14 +172,17 @@ export function createWellScene(THREE) {
     const key = new THREE.DirectionalLight(0xffe2ad, 4.2);
     key.position.set(-2, 12, 3);
     key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024);
+    // Variance shadows need two floating-point targets and a blur pass.
+    const shadowSize = softShadows ? 512 : 1024;
+    key.shadow.mapSize.set(shadowSize, shadowSize);
     key.shadow.camera.left = -4;
     key.shadow.camera.right = 4;
     key.shadow.camera.top = 5;
     key.shadow.camera.bottom = -3;
     key.shadow.normalBias = 0.04;
     key.shadow.bias = -0.0001;
-    key.shadow.radius = 5;
+    key.shadow.radius = 2.5;
+    key.shadow.blurSamples = 6;
     scene.add(key);
     const rim = new THREE.DirectionalLight(0xffe9cb, 1.8);
     rim.position.set(3, 3, -4);

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forge v praxi – od hlášení chyby k nasazení | Jiří Studnička</title>
+  <meta name="description" content="Vyzkoušejte si opravu košíku. Podívejte se, jak řídit Forge přes svého AI agenta a jak Cognera Harness vybírá nástroje pro psaní a kontrolu kódu.">
+  <meta name="author" content="Jiří Studnička">
+  <meta name="robots" content="max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://agenticengineer.cz/forge/">
+  <link rel="alternate" hreflang="cs" href="https://agenticengineer.cz/forge/">
+  <link rel="alternate" hreflang="en" href="https://agenticengineer.cz/en/forge/">
+  <link rel="alternate" hreflang="x-default" href="https://agenticengineer.cz/forge/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Agentic Engineer">
+  <meta property="og:title" content="Forge v praxi – od hlášení chyby k nasazení | Jiří Studnička">
+  <meta property="og:description" content="Vyzkoušejte si opravu košíku. Podívejte se, jak řídit Forge přes svého AI agenta a jak Cognera Harness vybírá nástroje pro psaní a kontrolu kódu.">
+  <meta property="og:url" content="https://agenticengineer.cz/forge/">
+  <meta property="og:image" content="https://agenticengineer.cz/assets/forge-cs.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Jak Forge ověří opravu nákupního košíku. Ukázka volby dopravy v prototypu.">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Forge v praxi – od hlášení chyby k nasazení | Jiří Studnička">
+  <meta name="twitter:description" content="Vyzkoušejte si opravu košíku. Podívejte se, jak řídit Forge přes svého AI agenta a jak Cognera Harness vybírá nástroje pro psaní a kontrolu kódu.">
+  <meta name="twitter:image" content="https://agenticengineer.cz/assets/forge-cs.jpg">
+  <meta name="twitter:image:alt" content="Jak Forge ověří opravu nákupního košíku. Ukázka volby dopravy v prototypu.">
+  <meta name="theme-color" content="#0c0a07">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/fonts.css?v=2d51ff3495d9">
+  <link rel="stylesheet" href="/css/tokens.css?v=bebe0352d056">
+  <link rel="stylesheet" href="/css/layout.css?v=bfaf1a2ee310">
+  <link rel="stylesheet" href="/css/components.css?v=fc3951509a3a">
+  <link rel="stylesheet" href="/css/ecosystem.css?v=54d33a2de129">
+  <link rel="stylesheet" href="/css/motion.css?v=7ec8358e9b1f">
+  <link rel="stylesheet" href="/css/forge.css?v=ca3268579b70">
+  <link rel="preload" href="/assets/fonts/fraunces-normal-300-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/ibm-plex-sans-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {"@type": "Person", "@id": "https://agenticengineer.cz/#jiri-studnicka", "name": "Jiří Studnička", "url": "https://agenticengineer.cz/"},
+      {"@type": "WebSite", "@id": "https://agenticengineer.cz/#website", "url": "https://agenticengineer.cz/", "name": "Agentic Engineer", "inLanguage": ["cs", "en"], "publisher": {"@id": "https://agenticengineer.cz/#jiri-studnicka"}},
+      {"@type": "BreadcrumbList", "@id": "https://agenticengineer.cz/forge/#breadcrumbs", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Agentic Engineer", "item": "https://agenticengineer.cz/"}, {"@type": "ListItem", "position": 2, "name": "Forge v praxi", "item": "https://agenticengineer.cz/forge/"}]},
+      {"@type": "ImageObject", "@id": "https://agenticengineer.cz/forge/#image", "url": "https://agenticengineer.cz/assets/forge-cs.jpg", "width": 1200, "height": 630},
+      {"@type": "WebPage", "@id": "https://agenticengineer.cz/forge/#page", "url": "https://agenticengineer.cz/forge/", "name": "Forge v praxi – od hlášení chyby k nasazení | Jiří Studnička", "description": "Vyzkoušejte si opravu košíku. Podívejte se, jak řídit Forge přes svého AI agenta a jak Cognera Harness vybírá nástroje pro psaní a kontrolu kódu.", "inLanguage": "cs", "dateModified": "2026-12-23", "isPartOf": {"@id": "https://agenticengineer.cz/#website"}, "breadcrumb": {"@id": "https://agenticengineer.cz/forge/#breadcrumbs"}, "primaryImageOfPage": {"@id": "https://agenticengineer.cz/forge/#image"}, "mainEntity": {"@id": "https://agenticengineer.cz/forge/#article"}},
+      {"@type": "Article", "@id": "https://agenticengineer.cz/forge/#article", "url": "https://agenticengineer.cz/forge/", "mainEntityOfPage": {"@id": "https://agenticengineer.cz/forge/#page"}, "headline": "Jak ve Forge opravím chybu v košíku", "description": "Vyzkoušejte si opravu košíku. Podívejte se, jak řídit Forge přes svého AI agenta a jak Cognera Harness vybírá nástroje pro psaní a kontrolu kódu.", "author": {"@id": "https://agenticengineer.cz/#jiri-studnicka"}, "inLanguage": "cs", "dateCreated": "2026-12-23", "datePublished": "2026-12-23", "dateModified": "2026-12-23", "image": {"@id": "https://agenticengineer.cz/forge/#image"}, "about": {"@id": "https://agenticengineer.cz/#forge", "@type": "Thing", "name": "Forge", "url": "https://agenticengineer.cz/#forge", "description": "Forge řídí vývoj softwaru s AI agenty. Ovládat ho může libovolný harness s povoleným přístupem k příkazové řádce Forge nebo soukromému API Supervisoru."}, "mentions": [{"@id": "https://agenticengineer.cz/#harness", "@type": "Thing", "name": "Cognera Harness", "url": "https://agenticengineer.cz/#harness", "description": "Modulární vrstva ve Forge, která propojuje existující AI harnessy a vybírá nástroj a model pro jednotlivé kroky vývoje."}]}
+    ]
+  }
+  </script>
+</head>
+<body class="forge-guide">
+  <a class="skip mono" href="#main">Přeskočit na obsah</a>
+  <header class="site-head" id="siteHead">
+    <a class="brand" href="/" aria-label="agenticengineer.cz – Zpět na profil Jiřího Studničky">
+      <svg class="mark" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10 24 L32 9 L54 24"/>
+        <path d="M16 24 V42 M48 24 V42"/>
+        <path d="M16 31 H48"/>
+        <rect x="25" y="26.5" width="14" height="9" rx="4.5"/>
+        <path d="M48 31 H54 V38 H59"/>
+        <path d="M32 35.5 V47"/>
+        <rect x="13" y="42" width="38" height="15" rx="3"/>
+        <path d="M13 49.5 H51 M25 42 V49.5 M39 42 V49.5 M32 49.5 V57"/>
+      </svg>
+      <span class="wordmark mono">agenticengineer<em>.cz</em></span>
+    </a>
+    <nav class="nav site-nav mono" aria-label="Hlavní navigace">
+      <a href="/#spoluprace">Spolupráce</a>
+      <a href="/#kovarna">Přehled Forge</a>
+      <a href="/forge/" aria-current="page">Forge v&nbsp;praxi</a>
+      <a href="/#pribeh">Příběh</a>
+      <a href="#dno" class="nav-cta">Kontakt</a>
+    </nav>
+    <a href="/en/forge/" class="lang-switch" id="languageSwitch" lang="en" hreflang="en" aria-label="EN — Switch to English">EN</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article id="article" aria-labelledby="guide-title">
+      <header class="guide-intro" id="ukazka">
+        <div class="guide-heading">
+          <nav class="crumbs mono" aria-label="Drobečková navigace">
+            <a href="/">Agentic Engineer</a> <span aria-hidden="true">/</span> <span aria-current="page">Forge v praxi</span>
+          </nav>
+          <h1 id="guide-title">Jak ve Forge opravím chybu v&nbsp;košíku</h1>
+          <p class="section-lede"><strong>„Když změním dopravu, zmizí mi adresa.“</strong> Pro vývojáře je to jedna věta. Pro člověka u&nbsp;pokladny důvod nákup vzdát. Ukážu vám, jak ve Forge z&nbsp;takového hlášení připravím zadání pro AI agenta a&nbsp;jak ověřím výsledek.</p>
+          <p class="byline">Ukázku připravil <a rel="author" href="/#pribeh">Jiří Studnička</a> · <time datetime="2026-12-23">23.&nbsp;12.&nbsp;2026</time></p>
+          <a class="guide-next mono" href="#postup">Sledovat postup opravy <span aria-hidden="true">↓</span></a>
+        </div>
+        <section class="checkout" id="prototyp" aria-label="Ukázkový košík">
+          <div class="checkout-paper">
+            <div class="checkout-top">
+              <div><p class="mono">Prototyp po opravě</p><h2>Doprava</h2></div>
+              <svg class="parcel" viewBox="0 0 128 88" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 67h12c16 0 20 15 37 15h13" stroke-dasharray="3 5"/>
+                <circle cx="7" cy="67" r="4" fill="currentColor"/>
+                <path d="m45 21 38-15 38 15-38 17z" fill="#efb467"/>
+                <path d="m45 21 38 17v43L45 62z" fill="#ffda9d"/>
+                <path d="m83 38 38-17v41L83 81z" fill="#e1a34e"/>
+                <path d="M58 16 96 32v15l10-4V28L68 12z" fill="#fff1cd"/>
+                <path d="m53 39 21 9v17l-21-9z" fill="#fff5df"/>
+                <path d="m58 47 10 4m-10 2 6 2"/>
+                <path d="m110 57 5-2M27 29h10m-19 9h15m-4 9h8"/>
+              </svg>
+            </div>
+            <fieldset>
+              <legend>Způsob doručení</legend>
+              <div class="delivery-options">
+                <label><input type="radio" name="delivery" id="homeDelivery" value="home" checked>Na adresu</label>
+                <label><input type="radio" name="delivery" id="pickup" value="pickup">Výdejní místo</label>
+              </div>
+              <div class="address-choice">
+                <label for="address">Doručovací adresa</label>
+                <select id="address" autocomplete="off">
+                  <option value="sample-1">U Studny 8, Tábor</option>
+                  <option value="sample-2">Lipová 12, Písek</option>
+                  <option value="sample-3">Polní 5, Třeboň</option>
+                </select>
+              </div>
+              <div class="pickup-choice">
+                <p>Vybrané výdejní místo</p><strong>Box u nádraží, Tábor</strong>
+              </div>
+            </fieldset>
+            <p class="checkout-status" id="deliveryStatus" role="status" data-return="Teď přepněte zpět na doručení na adresu." data-pass="Vybraná adresa zůstala stejná." data-fail="Adresa se změnila. Zkuste to znovu."
+              data-prompt="Teď přepněte na výdejní místo a zpět." data-default="První adresa může chybu skrýt. Zkuste to znovu s adresou Lipová 12.">Zvolte Lipovou 12, přepněte na výdejní místo a zpět. Zůstane adresa stejná?</p>
+          </div>
+          <p class="checkout-note">Fiktivní údaje. Volba zůstává na této stránce.</p>
+          <a class="guide-next mono" href="#kod">Jak ze zadání vznikne test <span aria-hidden="true">↓</span></a>
+          <a class="overview-return" href="/#forge"><span aria-hidden="true">←</span> Jádro v přehledu Forge</a>
+        </section>
+      </header>
+
+      <nav class="nav guide-chapters mono" aria-label="Kapitoly průvodce">
+        <a href="#ukazka">Ukázka</a>
+        <a href="#postup">Postup</a>
+        <a href="#integrace">Integrace</a>
+        <a href="#dalsi-moduly">Další moduly</a>
+      </nav>
+
+      <section class="guide-section" id="postup" aria-labelledby="process-title">
+        <div class="section-heading">
+          <h2 id="process-title">Od hlášení k opravě</h2>
+          <p>Ve Forge vyvíjíme software s&nbsp;AI agenty. Zákazník sleduje jedno hlášení od upřesnění zadání po nasazení opravy.</p>
+          <ul class="topic-index">
+            <li><a href="#prijem">Hlášení chyby</a></li>
+            <li><a href="#navrh">Návrh košíku</a></li>
+            <li><a href="#kod">Jak ze zadání vznikne test</a></li>
+            <li><a href="#overeni">Ověření opravy</a></li>
+            <li><a href="#nasazeni">Nasazení</a></li>
+          </ul>
+        </div>
+        <ol class="guide-steps">
+          <li id="prijem">
+            <div class="step-copy">
+              <p class="step-label mono">Intake · Anvil</p>
+              <h3>Klient nahlásí chybu</h3>
+              <p>Klient pošle hlášení ze své aplikace. V&nbsp;odděleném repozitáři na GitHubu vidí stav a&nbsp;odpovědi, aniž by potřeboval přístup ke kódu nebo do Forge. Intake založí interní úlohu a&nbsp;Anvil porovná požadavek s&nbsp;kódem košíku.</p>
+              <p>Má se adresa zachovat i&nbsp;po přihlášení z&nbsp;jiného zařízení? V&nbsp;našem příkladu klient potvrdí, že stačí jeden rozpracovaný nákup. Tuhle odpověď dostane i&nbsp;agent, který bude měnit kód.</p>
+            </div>
+          </li>
+          <li id="navrh">
+            <div class="step-copy">
+              <p class="step-label mono">Prototyp · schválení</p>
+              <h3>Nejdřív si vyzkoušíme chování</h3>
+              <p>Nechám připravit interaktivní návrh s&nbsp;fiktivními daty, podobný <a href="#prototyp">košíku nahoře</a>. Zákazník si návrh otevře i&nbsp;offline a&nbsp;vrátí soubor s&nbsp;připomínkami k&nbsp;dané verzi. Forge při importu odmítne zpětnou vazbu ke starší nebo cizí verzi.</p>
+              <p>Jeden návrh lze sdílet mezi více úlohami v&nbsp;témže projektu. Pokud vyžádám kontrolu před vývojem, implementace počká. Schválení návrhu samo o&nbsp;sobě práci na kódu nespustí.</p>
+            </div>
+          </li>
+          <li id="kod">
+            <div class="step-copy">
+              <p class="step-label mono">Forge · CogneraSpec</p>
+              <h3>Jak ze zadání vznikne test</h3>
+              <p>CogneraSpec propojí požadavek s&nbsp;úkolem a&nbsp;testem. Kde je potřeba člověk, může plán místo testu uvést konkrétní ruční kontrolu. U&nbsp;košíku je očekávaný výsledek jednoznačný.</p>
+              <dl class="criterion">
+                <dt>Výchozí stav</dt><dd>V košíku je vybraná adresa Lipová 12, Písek.</dd>
+                <dt>Akce</dt><dd>Zvolím výdejní místo a vrátím se k doručení na adresu.</dd>
+                <dt>Očekávám</dt><dd>V košíku zůstala vybraná adresa Lipová 12, Písek.</dd>
+              </dl>
+              <p>Agent upraví kód v&nbsp;odděleném pracovním stromu Gitu. Forge zajistí kontrolu změn, testy a&nbsp;pull request. Po opravě může zopakovat jen neúspěšné, nedokončené a&nbsp;změnou dotčené testy. Při závěrečném ověření spustí celý plán.</p>
+              <a class="overview-return" href="/#cogneraspec"><span aria-hidden="true">←</span> CogneraSpec v přehledu Forge</a>
+            </div>
+          </li>
+          <li id="overeni">
+            <div class="step-copy">
+              <p class="step-label mono">Temper · akceptace</p>
+              <h3>Která adresa se vrátila?</h3>
+              <p>Test musí po návratu najít přesně tu adresu, kterou si zákazník vybral. Kdyby se pokaždé vrátila první položka, kontrola neprázdného pole by chybu přehlédla.</p>
+              <p>Temper může nechat agenta projít stránku a&nbsp;pak hodnotu zkontrolovat pevně daným pravidlem. Ke konkrétnímu kritériu a&nbsp;kroku uloží výsledek a&nbsp;při zapnutém pořizování snímků také obrázek. Tak lze dohledat, na které verzi test prošel.</p>
+            </div>
+          </li>
+          <li id="nasazeni">
+            <div class="step-copy">
+              <p class="step-label mono">Intake · Temper · Rivet</p>
+              <h3>Ověřená verze se dostane k zákazníkovi</h3>
+              <p>Po sloučení může Intake předat konkrétní verzi k&nbsp;ověření v&nbsp;Temperu a&nbsp;vyžádat od Rivetu plán nasazení. Pokud se mezitím změní kód, musí se nová verze ověřit znovu.</p>
+              <p>Nasazení se řídí pravidly cílového prostředí. Vlastník může schválit plán jednotlivě nebo výslovně povolit automatické schvalování. Pro produkci se nastavuje zvlášť. Rivet po nasazení ověří výsledek a&nbsp;Intake promítne stav do původního hlášení.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="guide-section integrations" id="integrace" aria-labelledby="integrations-title">
+        <div class="section-heading">
+          <h2 id="integrations-title">Kdo řídí Forge a kdo píše kód?</h2>
+          <p>Svému agentovi řeknu, co má Forge udělat. Kód košíku může upravit jeden nástroj a&nbsp;zkontrolovat ho druhý.</p>
+          <ul class="topic-index">
+            <li><a href="#operator">Řízení Forge přes agenta</a></li>
+            <li><a href="#harness">Cognera Harness</a></li>
+            <li><a href="#dalsi-harness">Další nástroje pro vývoj</a></li>
+            <li><a href="#dohled">Dohled a pozastavení</a></li>
+            <li><a href="#aplikace">Více repozitářů</a></li>
+          </ul>
+        </div>
+        <div class="topic-list">
+          <section id="operator">
+            <h3>Může Forge řídit i můj AI asistent?</h3>
+            <p><strong>K&nbsp;řízení Forge můžu použít libovolný harness.</strong> Agent potřebuje oprávnění spouštět příkazy Forge (CLI) na počítači, kde Forge běží, nebo z&nbsp;privátní sítě volat soukromé HTTP API Supervisoru. Vlastní plugin k&nbsp;tomu nepotřebuji.</p>
+            <p>Můžu pracovat v&nbsp;T3 Code nebo použít přímo Codex či Claude Code. Se stejným přístupem mohou Forge řídit i&nbsp;další asistenti, třeba Grok Bot, ChatGPT Dots nebo Muse. Forge pro ně má připravené přenosné instrukce <code>forge-operator</code>.</p>
+            <p>„Prošla oprava košíku testy? Ukaž mi, co čeká na moje schválení.“ Agent ve Forge dohledá výsledky testů a&nbsp;ukáže mi změny v&nbsp;kódu.</p>
+            <p>„Sluč jen tuhle verzi opravy.“ Agent předá můj souhlas s&nbsp;konkrétní revizí. Pokud mezitím někdo přidal další změnu, Forge ji na základě původního souhlasu nesloučí. Výsledek operace zaznamená.</p>
+            <a class="overview-return" href="/#operator"><span aria-hidden="true">←</span> Řízení přes agenta v přehledu Forge</a>
+          </section>
+          <section id="harness">
+            <h3>Co dělá Cognera Harness?</h3>
+            <p>Model navrhne úpravu. Harness mu umožní otevřít soubor, změnit kód a&nbsp;spustit test. <strong>Cognera Harness je modulární vrstva, která propojuje existující harnessy.</strong> Každý má vlastní adaptér. Opravu košíku tak můžu svěřit Codexu a&nbsp;kontrolu změny nástroji Claude Code.</p>
+            <p>Forge má přímé napojení na Claude Code, Codex, OpenCode a&nbsp;Google Antigravity. Pro každý krok můžu zvolit harness, model i&nbsp;úroveň uvažování ručně. Automatický výběr zohledňuje zadání, riziko změny, pravidla projektu a&nbsp;dostupnou kapacitu účtů.</p>
+            <p>Antigravity lze využít pro vybrané úlohy ve Forge. Claude Code a&nbsp;Codex mohou u&nbsp;povolených kroků zapojit omezený počet dalších agentů. Přehled spotřeby ukáže jednotlivá spuštění a&nbsp;modely a&nbsp;označí neúplné údaje.</p>
+            <p id="t3-code">Pokud používám T3 Code, můžu do Cognera Harness převzít vybrané profily účtů z&nbsp;místní instalace. Nejdřív si prohlédnu návrh a&nbsp;změny potvrdím. Přihlášení si dál spravují jednotlivé nástroje.</p>
+            <a class="overview-return" href="/#harness"><span aria-hidden="true">←</span> Cognera Harness v přehledu Forge</a>
+          </section>
+          <section id="dalsi-harness">
+            <h3>Jak svěřím úpravu kódu dalšímu harnessu?</h3>
+            <p>Pro libovolný další harness můžu napsat adaptér a&nbsp;zaregistrovat ho ve Forge jako lokální plugin. Adaptér převede zadání na příkaz pro daný nástroj a&nbsp;jeho výstup zpět na výsledek pro Forge. Forge se dál stará o&nbsp;spuštění, časové limity, zastavení a&nbsp;záznam průběhu.</p>
+            <p>Plugin vybírám pro úlohu ručně. Automatický výběr zatím pracuje se čtyřmi přímými napojeními. Plugin běží s&nbsp;oprávněními místního uživatele, proto registruji jen kód, kterému důvěřuji.</p>
+            <p>Přes plugin může agent upravit kód košíku. Pokud ale krok vyžaduje režim pouze pro čtení, zákaz nástrojů nebo odepření přístupu k&nbsp;přihlašovacím údajům GitHubu, Forge vyžaduje přímé napojení, které dané omezení podporuje.</p>
+            <a class="overview-return" href="/#harness"><span aria-hidden="true">←</span> Cognera Harness v přehledu Forge</a>
+          </section>
+          <section id="dohled">
+            <h3>Co můžu sledovat a pozastavit?</h3>
+            <p>Supervisor sleduje běh úloh i&nbsp;modulů. Vlastník může pozastavit další postup úlohy nebo celého řetězce. Rozběhnutý krok doběhne. Pozastavení přežije restart a&nbsp;zrušit ho může jen vlastník.</p>
+            <p>Když se Forge na chvíli zasekne, můžu v&nbsp;diagnostice porovnat čas prodlevy s&nbsp;pomalým čtením z&nbsp;databáze. Pokud je k&nbsp;dispozici identifikátor požadavku, dohledám i&nbsp;konkrétní volání. Časová shoda je vodítko k&nbsp;dalšímu ověření.</p>
+          </section>
+          <section id="aplikace">
+            <h3>Co když má aplikace více repozitářů?</h3>
+            <p>Katalog aplikací propojí web, API a&nbsp;sdílené knihovny s&nbsp;jejich repozitáři a&nbsp;závislostmi. Anvil může navrhnout, které části změnit společně. Nezávislou práci lze seskupit do dávky, závislé úlohy do řetězce.</p>
+            <p>Na chybu objevenou až po dodání může tým navázat pravidlem pro další úlohy v&nbsp;daném projektu. U&nbsp;košíku by takové pravidlo doporučilo ověřit návrat k&nbsp;jiné než výchozí adrese.</p>
+          </section>
+        </div>
+      </section>
+
+      <section class="guide-section" id="dalsi-moduly" aria-labelledby="outside-title">
+        <div class="section-heading"><h2 id="outside-title">Kdy pomůže výzkum a marketing?</h2></div>
+        <div class="outside-copy">
+          <p>U&nbsp;opravy košíku známe problém i&nbsp;kritérium přijetí. Jindy se tým teprve rozhoduje, co postavit nebo jak zjistit, jestli se novinka dostala k&nbsp;lidem.</p>
+          <p><a href="/#bellows">Bellows</a> dohledá veřejné zdroje, ověří citované pasáže a&nbsp;předloží argumenty pro i&nbsp;proti. Pokud tým závěr přijme, Intake může předat podklady do zadání.</p>
+          <p><a href="/#marketing">Marketing</a> připraví kampaň, nabídne konkrétní verzi příspěvku ke schválení a&nbsp;s&nbsp;příslušným oprávněním ji zveřejní. Pro vyhodnocení kampaně můžeme připojit Google Search Console a&nbsp;GA4.</p>
+          <p>U&nbsp;viditelnosti v&nbsp;odpovědích AI (GEO) mě zajímají konkrétní dotazy. Marketing u&nbsp;každého zaznamená, zda AI web citovala, jen zmínila nebo vynechala. Pokud odpověď nemáme, zůstane výsledek označený jako nedostupný.</p>
+          <a class="overview-return" href="/#moduly"><span aria-hidden="true">←</span> Všech šest modulů v přehledu Forge</a>
+        </div>
+      </section>
+    </article>
+    <section class="bottom" id="dno" aria-labelledby="contact-title">
+      <div class="waterline" aria-hidden="true"></div>
+      <h2 id="contact-title">Kde se ztrácí zadání u vás?</h2>
+      <p class="section-lede">Pošlete mi jeden příklad. Projdeme, co přesně má fungovat, kdo o tom rozhodne a jak výsledek ověřit.</p>
+      <div class="contact-links">
+        <a class="btn btn-water" href="mailto:info@cognera.cz">info@cognera.cz</a>
+        <a class="btn btn-water" href="https://www.linkedin.com/in/jiristudnicka/" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span><span class="sr-only">(otevře se v novém okně)</span></a>
+        <a class="btn btn-water" href="https://github.com/well2" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span><span class="sr-only">(otevře se v novém okně)</span></a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-foot">
+    <p class="mono">© <span id="year">2026</span> Jiří Studnička · agenticengineer.cz</p>
+    <p class="footer-links"><a href="/">Profil a služby</a> · <a href="/llms.txt">Přehled pro AI asistenty</a></p>
+  </footer>
+
+  <script src="/js/main.js?v=f3d780667877" defer></script>
+  <script src="/js/checkout-demo.js?v=34f80b2155ef" defer></script>
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9b236464fa014e0282c1070d099108cd"}'></script>
+</body>
+</html>

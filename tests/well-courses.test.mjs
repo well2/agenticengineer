@@ -13,6 +13,19 @@ function fixture(t) {
     return { model, courses };
 }
 
+test('variance shadows use a smaller map than the unfiltered fallback', (t) => {
+    for (const [softShadows, size] of [[true, 512], [false, 1024]]) {
+        const model = createWellScene(THREE, { softShadows });
+        t.after(() => model.dispose());
+        const light = model.scene.children.find(object => object.isDirectionalLight && object.castShadow);
+        assert.deepEqual(light.shadow.mapSize.toArray(), [size, size]);
+        if (softShadows) {
+            assert.equal(light.shadow.blurSamples, 6);
+            assert.equal(light.shadow.radius, 2.5);
+        }
+    }
+});
+
 test('six physical stone courses create five distinct gaps with the correct lower surfaces', (t) => {
     const { model, courses } = fixture(t);
     const layout = getWellLayout(1);
@@ -62,4 +75,41 @@ test('beveled stones retain real clearance throughout opening and reversing', (t
                 `Courses ${index - 1} and ${index} must remain separate at expansion ${expansion}.`);
         }
     }
+});
+
+test('all 60 stones reuse just the base, middle and rim profiles', (t) => {
+    const { courses } = fixture(t);
+    const profiles = courses.map((course) => course.children[0].geometry);
+    assert.equal(new Set(profiles).size, 3);
+    courses.forEach((course, index) => {
+        assert.ok(course.children.every((stone) => stone.geometry === profiles[index]));
+        near(profiles[index].parameters.options.depth, getCourseHeight(index));
+        if (index > 0 && index < courses.length - 1) assert.equal(profiles[index], profiles[1]);
+    });
+    assert.notEqual(profiles.at(-1), profiles[1]);
+});
+
+test('each ring closes at the seam and the next course offsets the joints by half a stone', (t) => {
+    const { courses } = fixture(t);
+    for (const [layer, course] of courses.entries()) {
+        const step = 2 * Math.PI / course.children.length;
+        const offset = (layer % 2) * step / 2;
+        course.children.forEach((stone, index) => near(stone.rotation.y, index * step + offset));
+        near(course.children.at(-1).rotation.y + step, Math.PI * 2 + offset);
+    }
+});
+
+test('tearing down one scene releases each shared stone profile once and leaves other scenes intact', (t) => {
+    const first = createWellScene(THREE);
+    const second = fixture(t);
+    const disposed = [];
+    const geometries = new Set();
+    first.sculpture.traverse((object) => {
+        if (object.parent?.name.startsWith('well-course-')) geometries.add(object.geometry);
+    });
+    geometries.forEach((geometry) => geometry.addEventListener('dispose', () => disposed.push(geometry)));
+    first.dispose();
+    assert.equal(disposed.length, 3);
+    assert.deepEqual(new Set(disposed), geometries);
+    assert.ok(second.courses.every((course) => !geometries.has(course.children[0].geometry)));
 });

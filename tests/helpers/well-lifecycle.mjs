@@ -70,7 +70,9 @@ export async function createPage(options = {}) {
     };
     const canvas = {
         ...eventTarget(), attached: false,
-        getContext: () => options.noWebGL ? null : {},
+        getContext: () => options.noWebGL ? null : {
+            getExtension: (name) => name === 'EXT_color_buffer_float' && !options.noFloatTargets ? {} : null,
+        },
         setAttribute() {}, remove() { this.attached = false; },
     };
     const mount = {
@@ -96,6 +98,7 @@ export async function createPage(options = {}) {
                 if (options.sizeThrows) throw new Error('Canvas sizing failed');
             }
             render() {
+                stats.shadowType = this.shadowMap.type;
                 stats.drawOrder.push('render');
                 if (this.disposed) stats.callsAfterDispose++;
                 stats.renderCalls++;
@@ -108,7 +111,7 @@ export async function createPage(options = {}) {
             lookAt() {}
             updateProjectionMatrix() {}
         },
-        PCFShadowMap: 1, ACESFilmicToneMapping: 2,
+        VSMShadowMap: 'variance', BasicShadowMap: 'basic', ACESFilmicToneMapping: 2,
     };
     const model = {
         scene: {}, sculpture: { rotation: { set() {} } },
@@ -129,7 +132,10 @@ export async function createPage(options = {}) {
     const initialize = runInNewContext(`${source}\ninitialize;`, {
         document, window, navigator: {}, testTHREE: THREE, getWellLayout, sampleWellTransition, WELL_VIEW, createWaterState, startPour, stepWater,
         createWellDelivery, testCreateWellStages: () => stages,
-        testCreateWellScene: () => model,
+        testCreateWellScene: (_three, { softShadows }) => {
+            stats.softShadows = softShadows;
+            return model;
+        },
         testCreateWellControls: () => ({
             update() { stats.drawOrder.push('controls'); return false; }, dispose() {}, syncMotion() {}, setEnabled() {},
         }),

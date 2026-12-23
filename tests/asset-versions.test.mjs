@@ -25,7 +25,7 @@ function importMap(html) {
 async function fixture(t) {
     const root = await mkdtemp(join(tmpdir(), 'agentic-assets-'));
     t.after(() => rm(root, { recursive: true, force: true }));
-    await Promise.all(['js', 'css', 'vendor/three', 'en', 'tools'].map((directory) => mkdir(join(root, directory), { recursive: true })));
+    await Promise.all(['js', 'css', 'vendor/three', 'forge', 'en/forge', 'tools'].map((directory) => mkdir(join(root, directory), { recursive: true })));
     await Promise.all([...versions].map(([path]) => writeFile(join(root, path.slice(1)), `Contents of ${path}`)));
     await writeFile(join(root, 'vendor/three/LICENSE'), 'Do not version this document.');
     for (const name of HTML_PAGES) await writeFile(join(root, name), name === '404.html' ? page.replace(/  <script[^\n]*\n/g, '') : page);
@@ -86,6 +86,31 @@ test('pages without modules only version styles and do not retain a stale genera
     assert.equal(result.includes('importmap'), false);
     const stale = transformHtml(page, versions).replace(/  <script type="module"[^\n]*\n/, '');
     assert.equal(transformHtml(stale, versions).includes('importmap'), false);
+});
+
+test('a remote analytics module does not add a local import map to either guide', () => {
+    const html = '<head><link rel="stylesheet" href="/css/site.css"></head>'
+        + '<script src="/js/main.js" defer></script><script type="module" src="https://metrics.example/a.js"></script>';
+    for (const path of ['forge/index.html', 'en/forge/index.html']) {
+        assert.ok(HTML_PAGES.includes(path));
+        const result = transformHtml(html, versions, path);
+        assert.ok(result.includes('/js/main.js?v='));
+        assert.ok(result.includes('/css/site.css?v='));
+        assert.ok(!result.includes('importmap'));
+    }
+});
+
+test('an earlier remote module does not suppress mapping a later inline module', () => {
+    const html = '<head></head><script type="module" src="//metrics.example/a.js"></script><script type="module">import "/js/main.js";</script>';
+    const result = transformHtml(html, versions, 'en/forge/index.html');
+    assert.ok(importMap(result)['/js/main.js']);
+    assert.equal(transformHtml(result, versions, 'en/forge/index.html'), result);
+});
+
+test('a remote script cannot mask a missing nested local module', () => {
+    const html = '<head></head><script type="module" src="https://metrics.example/a.js"></script>'
+        + '<script type="module" src="../../js/missing.js"></script>';
+    assert.throws(() => transformHtml(html, versions, 'en/forge/index.html'), /Referenced asset was not found/);
 });
 
 test('malformed maps, unknown local assets and unsafe insertion points fail clearly', () => {

@@ -11,6 +11,7 @@ function eventTarget() {
     const handlers = new Map();
     return {
         addEventListener(name, handler) { handlers.set(name, handler); },
+        removeEventListener(name, handler) { if (handlers.get(name) === handler) handlers.delete(name); },
         emit(name, event = {}) { return handlers.get(name)?.(event); },
     };
 }
@@ -21,13 +22,27 @@ function createPage(options = {}) {
     const status = { textContent: '' };
     const stats = { imports: 0, initializations: 0, focusCalls: 0 };
     const classes = new Set();
-    const figure = { classList: { add: (name) => classes.add(name) } };
+    const figure = { ...eventTarget(), classList: { add: (name) => classes.add(name) } };
     const mount = {
         focus() { stats.focusCalls++; },
         setAttribute: (name, value) => attributes.set(name, value),
         closest: (selector) => (selector === '.hero-well' && !options.noFigure ? figure : null),
     };
     const window = eventTarget();
+    const observers = [];
+    if (options.observe) window.IntersectionObserver = class {
+        constructor(callback, config) {
+            this.emit = (...entries) => callback(entries, this);
+            this.thresholds = [...config.threshold];
+            observers.push(this);
+        }
+        observe(element) {
+            if (options.observeThrows) throw new Error('Cannot observe');
+            assert.equal(element, mount);
+            this.observing = true;
+        }
+        disconnect() { this.observing = false; }
+    };
     if (options.webgl2) window.WebGL2RenderingContext = class {};
     const preloads = [];
     let callbacks;
@@ -59,7 +74,7 @@ function createPage(options = {}) {
         loadModel() { stats.imports++; return module; },
     });
     return {
-        status, stats, attributes, window, frames,
+        status, stats, attributes, window, frames, observers, figure,
         isStatic: () => classes.has('is-static'),
         preloads,
         async paint() {
@@ -82,6 +97,67 @@ function createPage(options = {}) {
         failModel: () => callbacks.onError(),
     };
 }
+
+function visibility(ratio, height = 800) {
+    return {
+        isIntersecting: ratio > 0, intersectionRatio: ratio,
+        rootBounds: { height }, boundingClientRect: { height: 400 },
+    };
+}
+
+test('a partially visible roof downloads no engine until the controls come into view', async () => {
+    const page = createPage({ observe: true, webgl2: true });
+    page.window.emit('pageshow');
+    assert.equal(page.observers.length, 1);
+    const [observer] = page.observers;
+    assert.deepEqual(observer.thresholds, [0, 0.65]);
+    observer.emit(visibility(1), visibility(0.45));
+    await page.startLoading();
+    assert.deepEqual([page.stats.imports, page.preloads.length, page.frames.size], [0, 0, 0]);
+    observer.emit(visibility(0.65));
+    assert.equal(observer.observing, false);
+    const loading = page.startLoading();
+    page.resolveImport();
+    await loading;
+    assert.deepEqual([page.stats.imports, page.preloads.length], [1, 2]);
+});
+
+test('short viewports, keyboard focus and pointer input allow early startup', () => {
+    for (const action of ['short', 'focusin', 'pointerdown']) {
+        const page = createPage({ observe: true });
+        const [observer] = page.observers;
+        observer.emit(visibility(0, 220));
+        assert.equal(page.frames.size, 0);
+        if (action === 'short') observer.emit(visibility(0.5, 220));
+        else page.figure.emit(action);
+        assert.equal(page.frames.size, 1);
+        assert.equal(observer.observing, false);
+    }
+});
+
+test('a failed observation falls back to startup after paint and still respects Data Saver', () => {
+    const page = createPage({ observe: true, observeThrows: true });
+    assert.equal(page.frames.size, 1);
+    assert.equal(page.observers[0].observing, false);
+    const paused = createPage({ observe: true, saveData: true });
+    paused.window.emit('pageshow');
+    paused.figure.emit('focusin');
+    assert.deepEqual([paused.observers.length, paused.frames.size], [0, 0]);
+});
+
+test('restoring an offscreen stage ignores old observations and rechecks visibility', () => {
+    const page = createPage({ observe: true });
+    page.window.emit('pagehide', { persisted: true });
+    assert.equal(page.observers[0].observing, false);
+    page.window.emit('pageshow', { persisted: true });
+    page.observers[0].emit(visibility(1));
+    assert.equal(page.frames.size, 0);
+    page.observers[1].emit(visibility(1));
+    assert.equal(page.frames.size, 1);
+    page.window.emit('pagehide', { persisted: false });
+    page.figure.emit('pointerdown');
+    assert.equal(page.frames.size, 0);
+});
 
 test('3D loads automatically after the first paint and never takes keyboard focus', async () => {
     const page = createPage({ lang: 'en' });
